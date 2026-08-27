@@ -19,8 +19,12 @@ schema mismatch (see below).
 `London_Housing_data.csv`, `student_performance_large.csv`) could not be located
 anywhere on this machine or in cloud storage (see conversation history for the
 full search — local drives, E:\, F:\, OneDrive, Google Drive incl. Shared Drives).
-Kaggle downloads were substituted under the same filenames. One is a genuine
-match; two are a different dataset than the notebook expects — see below.
+Kaggle downloads were substituted for `india_data.csv` and `student_performance_large.csv`;
+one is a genuine match, one is a different dataset than the notebook expects (see
+below). `London_Housing_data.csv` was resolved differently: `file_pd_project_5.csv`,
+already present in `datasets/` for `pandas_project_5.ipynb`, turned out to be the
+*exact same dataset* (same 6 columns, same 13,549-row count) — it was copied
+(not moved, so `pandas_project_5.ipynb` keeps working) to `London_Housing_data.csv`.
 
 ## Notebooks — PASS (11)
 
@@ -43,7 +47,7 @@ All of the above that load a dataset now read successfully from `../datasets/`.
 column-specific logic, so the Kaggle India Census download works as a drop-in
 replacement.
 
-## Notebooks — FAIL, dataset schema mismatch (2)
+## Notebooks — FAIL, dataset schema mismatch (1)
 
 A file exists at the expected path and filename, but it's a **different Kaggle
 dataset** than the one the notebook was originally built against — confirmed by
@@ -51,12 +55,11 @@ actually running the notebook against it, not just inspecting headers.
 
 | Notebook | File present | Problem | Error |
 |---|---|---|---|
-| pandas-projects/London_data_project5.ipynb | London_Housing_data.csv | Downloaded file (`london_house_price_data.zip`) is an **individual property listings** dataset (`fullAddress`, `postcode`, `bedrooms`, `saleEstimate_*`...). The notebook needs a **monthly area-level time series** (`date`, `area`, `average_price`, `houses_sold`, `no_of_crimes`) it groups by area/year to track price and crime trends 1995–2020. Likely original source: "Housing in London" (London Datastore monthly data), not "London House Price Data." | `AttributeError: 'DataFrame' object has no attribute 'date'` |
 | class-examples/Tutorial_Classnum.ipynb | student_performance_large.csv | Downloaded file (`Studet_performance_prediction.zip`) has behavioral columns (`Study_Hours_per_Week`, `Attendance_Rate`, `Pass_Fail`). The notebook needs a **per-subject grades table** (`Name`, `Math`, `Science`, `English`, `Class`, `Total`, `Percentage`) it runs grading logic against. | Execution actually stops earlier on an unrelated pre-existing bug (see below) before reaching the student-data cells — but the column mismatch would break it regardless once that's fixed. |
 
-Owner is sourcing the correct datasets; no code changes made pending that.
+Owner is sourcing the correct dataset; no code changes made pending that.
 
-## Notebooks — FAIL, pre-existing bugs unrelated to datasets (5 entries, 4 unique notebooks)
+## Notebooks — FAIL, pre-existing bugs unrelated to datasets (6 entries, 5 unique notebooks)
 
 The dataset load itself succeeded in each of these; the error is in a later cell.
 `Tutorial_Classnum.ipynb` is also listed in the schema-mismatch table above — it's
@@ -67,6 +70,7 @@ the 13-notebook total.
 |---|---|---|
 | class-examples/pandas_class_2.ipynb | A later cell contains a plain list of pandas method names typed as code (not a comment/markdown) | `SyntaxError: invalid syntax` on `.head()` |
 | class-examples/Tutorial_Classnum.ipynb | An earlier cell (unrelated to the student-data section) contains the literal text `row X columns` typed as code instead of a comment | `SyntaxError: invalid syntax` |
+| pandas-projects/London_data_project5.ipynb | Dataset now correctly resolved (see above) — gets all the way through the date/area/houses_sold/crime analysis with no data errors. Fails on a later, unrelated cell containing `data1(~month1')`, apparently a typo for the very next cell's `data1 = data1.drop('month1', axis=1)`. | `SyntaxError: unterminated string literal` |
 | pandas-projects/pandas_project_8.ipynb | `matplotlib.pyplot` is used but never imported in the notebook | `NameError: name 'plt' is not defined` |
 | assignments/03-tuples/python_tuple_assignment.ipynb | An English sentence ("row of strings or/and numbers...") was typed directly into a code cell instead of markdown/comment | `SyntaxError: invalid syntax` |
 | assignments/04-sets/python_sets_assignment.ipynb | Cell prints `even_set1`, but only `odd_set1` was ever defined | `NameError: name 'even_set1' is not defined` |
